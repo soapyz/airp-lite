@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-airp-lite="1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>airp · AI 角色扮演工坊</title>
+<link rel="stylesheet" href="./styles/base.css">
+<link rel="stylesheet" href="./styles/layout.css">
+<link rel="stylesheet" href="./styles/components.css">
+<link rel="stylesheet" href="./styles/eink.css?v=20261213-8551b64f">
+<link rel="manifest" href="./manifest.json?v=20261213-8551b64f">
+<meta name="theme-color" content="#ffffff">
+<meta name="airp-build" content="20261213-8551b64f">
+<link rel="apple-touch-icon" href="./icons/apple-touch-180.png">
+<link rel="modulepreload" href="./src/api.js?v=20261213-8551b64f">
+<link rel="modulepreload" href="./src/chatEngine.js?v=20261213-8551b64f">
+<link rel="modulepreload" href="./src/ui/chatView.js?v=20261213-8551b64f">
+<link rel="modulepreload" href="./src/store.js?v=20261213-8551b64f">
+<link rel="modulepreload" href="./src/promptBuilder.js?v=20261213-8551b64f">
+<link rel="modulepreload" href="./src/avatarManager.js?v=20261213-8551b64f">
+
+</head>
+<body>
+
+<!-- ===== 顶栏 ===== -->
+<header id="topbar">
+  <button class="topbar-btn mobile-only" id="btn-mobile-cards" title="角色卡列表">☰</button>
+  <div class="logo">airp<span class="logo-accent">·工坊</span></div>
+  <div class="topbar-current-card" id="topbar-card-name">未选择卡片</div>
+  <div class="topbar-preset">
+    <label>模式</label>
+    <select id="topbar-preset-select"></select>
+  </div>
+  <div id="topbar-model" class="topbar-model" title=""></div>
+  <button class="topbar-btn" id="btn-topbar-api" title="API 配置">
+    <span class="api-dot off" id="api-dot"></span><span id="api-label">未配置</span>
+  </button>
+    <button id="btn-theme-toggle" title="切换明暗主题">🌙</button>
+  <button class="topbar-btn" id="btn-topbar-menu" title="设置">⚙</button>
+  <button class="topbar-btn mobile-only" id="btn-mobile-panel" title="右侧面板">▤</button>
+</header>
+<div id="mobile-scrim"></div>
+
+<!-- ===== 左栏 ===== -->
+<aside id="left-panel">
+  <div class="panel-head">
+    <h3>角色卡</h3>
+    <div class="panel-actions">
+      <button class="btn-icon" id="btn-new-card" title="新建卡片">+</button>
+      <button class="btn-icon" id="btn-import-card" title="导入 CCv3 卡（.json / .png）">⇪</button>
+    </div>
+  </div>
+  <div class="card-filter">
+    <input type="search" id="card-search" placeholder="搜索名字 / 标签 / 描述…" autocomplete="off">
+    <select id="card-group-by">
+      <option value="none">不分组</option>
+      <option value="tag">按标签分组</option>
+      <option value="folder">按文件夹分组</option>
+      <option value="recent">按最近使用</option>
+    </select>
+  </div>
+  <div id="card-group-bar" class="card-group-bar" style="display:none"></div>
+  <div id="card-list" class="card-list"></div>
+  <div class="panel-foot">
+    <div class="muted-tip">拖 .json 或 .png 到窗口即可导入</div>
+  </div>
+</aside>
+
+<!-- ===== 中栏 ===== -->
+<main id="chat-panel">
+  <div id="chat-empty" class="chat-empty">
+    <div class="empty-icon">📖</div>
+    <div class="empty-title">选择或导入一张角色卡开始</div>
+    <div class="empty-sub">支持 SillyTavern CCv3（.json / .png 图片卡）</div>
+  </div>
+  <div id="chat-main" class="chat-main" style="display:none">
+    <div class="chat-body">
+      <div id="sprite-dock" class="sprite-dock" hidden><img alt=""></div>
+      <div id="chat-log" class="chat-log"></div>
+    </div>
+    <div id="quick-replies-bar" class="quick-replies-bar" style="display:none"></div>
+    <div class="chat-toolbar">
+      <button class="toolbar-btn" id="btn-rewind" title="撤回上一轮">↩ 撤回</button>
+      <button class="toolbar-btn" id="btn-regen" title="重新生成">⟳ 重生成</button>
+      <button class="toolbar-btn" id="btn-suggest-reply" title="AI 帮我回一条">💡 帮我回一条</button>
+            <button class="toolbar-btn" id="btn-save-as" title="另存为对话">⇓ 另存为</button>
+      <button class="toolbar-btn" id="btn-immersive" title="隐藏左右栏，让聊天区占满屏幕（Ctrl+Shift+F）">⛶ 沉浸</button>
+      <button class="toolbar-btn" id="btn-clear-chat" title="开始新对话（保留开场白，也可彻底清空）">＋ 新对话</button>
+      <span class="token-est" id="token-est">prompt ≈ 0 tokens</span>
+    </div>
+    <div class="chat-input-row">
+      <textarea id="chat-input" rows="3" placeholder="输入你的行动或对话… (Enter 发送，Shift+Enter 换行)"></textarea>
+      <button id="btn-stop" class="btn-stop" title="停止生成（保留已生成的部分）" style="display:none">■ 停止</button>
+      <button id="btn-send" class="btn-send">发送</button>
+    </div>
+  </div>
+</main>
+
+<!-- ===== 右栏 ===== -->
+<aside id="right-panel">
+  <div class="right-tabs">
+    <button class="right-tab active" data-tab="lore" title="世界书">🌍</button>
+    <button class="right-tab" data-tab="preset" title="预设">⚙</button>
+    <button class="right-tab" data-tab="avatar" title="立绘">🎨</button>
+    <button class="right-tab" data-tab="note" title="作者注释">📝</button>
+    <button class="right-tab" data-tab="qr" title="快捷回复">⚡</button>
+                    <button class="right-tab" data-tab="story" title="故事状态">📋</button>
+    <button class="right-tab" data-tab="aide" title="AI 助手">🤖</button>
+  </div>
+  <div class="right-content">
+    <div class="right-pane active" id="pane-lore"></div>
+    <div class="right-pane" id="pane-preset"></div>
+    <div class="right-pane" id="pane-avatar"></div>
+    <div class="right-pane" id="pane-note"></div>
+    <div class="right-pane" id="pane-qr"></div>
+    <div class="right-pane" id="pane-bg"></div>
+    <div class="right-pane" id="pane-gallery"></div>
+    <div class="right-pane" id="pane-sprite"></div>
+    <div class="right-pane" id="pane-bgm"></div>
+    <div class="right-pane" id="pane-story"></div>
+    <div class="right-pane" id="pane-aide"></div>
+  </div>
+</aside>
+
+<!-- ===== 模态容器 ===== -->
+<div id="modal-root"></div>
+<div id="toast-wrap"></div>
+<input type="file" id="file-import-card" accept=".json,.png" style="display:none">
+<input type="file" id="file-import-avatar" accept="image/*" style="display:none">
+
+<!-- 非 module 兜底：检测 file:// 协议，给出明确错误提示（ES Module 在 file:// 下会被 CORS 拦截） -->
+<script>
+(function(){
+  // 1. file:// 协议检测
+  if (location.protocol === "file:"){
+    var banner = document.createElement("div");
+    banner.id = "file-protocol-banner";
+    banner.innerHTML =
+      "<b>⚠ 不能用 file:// 直接打开</b>" +
+      "本应用使用 ES Module，浏览器安全策略禁止 file:// 加载。<br>" +
+      "请在 airp 目录下任选一种方式启动本地服务：<br>" +
+      "① <code>python -m http.server 8765</code><br>" +
+      "② <code>npx serve -l 8765 .</code><br>" +
+      "③ VS Code 装 Live Server 插件，右键 index.html → Open with Live Server<br>" +
+      "然后浏览器访问 <code>http://localhost:8765</code>";
+    document.body.appendChild(banner);
+    return;
+  }
+  // 2. module 加载兜底：5 秒后 window.__airp 还没挂上，说明 main.js 加载失败
+  setTimeout(function(){
+    if (!window.__airp){
+      var banner = document.createElement("div");
+      banner.id = "file-protocol-banner";
+      banner.innerHTML =
+        "<b>⚠ 应用启动失败</b>" +
+        "main.js 已加载但初始化未完成。请按 F12 打开开发者工具查看 Console 报错，<br>" +
+        "并确认 <code>http://" + location.host + "/src/main.js</code> 能正常访问。";
+      document.body.appendChild(banner);
+    }
+  }, 5000);
+})();
+</script>
+
+<script src="./src/eink-guard.js?v=20261213-8551b64f"></script>
+<script type="module" src="./src/main.js?v=20261213-8551b64f"></script>
+<script>
+/* Service Worker：离线可用 + 发新版时提示更新（不自动刷新，免得打断正在打的字） */
+(function(){
+  if (!("serviceWorker" in navigator)) return;
+  var box = null;
+  function toast(msg){
+    if (!box){
+      box = document.createElement("div");
+      box.className = "sw-update-bar";
+      box.innerHTML = '<span>有新版本</span><button type="button">更新</button>';
+      document.body.appendChild(box);
+    }
+    box.querySelector("span").textContent = msg;
+    box.hidden = false;
+  }
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./sw.js?v=20261213-8551b64f").then(function(reg){
+      function watch(worker){
+        if (!worker) return;
+        worker.addEventListener("statechange", function(){
+          if (worker.state === "installed" && navigator.serviceWorker.controller) toast("有新版本");
+        });
+      }
+      if (reg.waiting && navigator.serviceWorker.controller) toast("有新版本");
+      reg.addEventListener("updatefound", function(){ watch(reg.installing); });
+      box = null;
+      // 点"更新"：让 waiting 的 SW 接管，然后刷新一次（用 sessionStorage 防循环）
+      document.addEventListener("click", function(e){
+        var b = e.target.closest && e.target.closest(".sw-update-bar button");
+        if (!b) return;
+        b.disabled = true;
+        b.textContent = "更新中…";
+        var w = reg.waiting || reg.active;
+        if (w) w.postMessage({ type: "SKIP_WAITING" });
+        setTimeout(function(){ b.textContent = "请稍候…"; }, 800);
+      });
+      navigator.serviceWorker.addEventListener("controllerchange", function(){
+        if (sessionStorage.getItem("airp-sw-reloaded")) return;
+        sessionStorage.setItem("airp-sw-reloaded", "1");
+        location.reload();
+      });
+      // 从后台切回来时问一句有没有新版（GH Pages 的 CDN 缓存会拖后腿）
+      var lastCheck = 0;
+      document.addEventListener("visibilitychange", function(){
+        if (document.visibilityState !== "visible") return;
+        var t = Date.now();
+        if (t - lastCheck < 30 * 60 * 1000) return;
+        lastCheck = t;
+        reg.update().catch(function(){});
+      });
+    }).catch(function(e){ console.warn("[airp] SW 注册失败", e); });
+  });
+})();
+</script>
+</body>
+</html>

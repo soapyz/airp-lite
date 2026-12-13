@@ -1,0 +1,17 @@
+{
+  "name": "airp · AI 角色扮演工坊（墨水屏版）",
+  "short_name": "airp",
+  "description": "纯前端角色扮演工坊：角色卡、预设分层、世界书、思考过程、联网搜索。数据只存在本机浏览器里。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,202 @@
+/* ===== 基础样式：CSS 变量 + reset + 通用元素 ===== */
+
+/* ------------------------------------------------------------------
+ * 主题契约（25 个颜色变量 + 3 个前景色变量）
+ *
+ * 新增主题只要再写一组变量块，JS 侧零改动。
+ * 配色原则：底全部是中性灰（不带彩度），强调色只用一个色系，
+ * 避免"深紫蓝 + 橙 + 青 + 品红"那种多色调互相打架的廉价感。
+ *
+ * --on-accent 强调色填充上的文字（深色主题是浅金底 → 深字；浅色主题是深赭底 → 白字）
+ * --on-red / --on-fill  红底与头像底上的文字，两种主题下都是近白
+ * ------------------------------------------------------------------ */
+
+/* ---- ① 石墨黑（默认）：中性石墨 + 香槟金 ---- */
+:root, [data-theme="dark"]{
+  --bg:#131417;
+  --bg-2:#0f1113;
+  --bg-3:#0a0b0d;
+  --card:#1a1c20;
+  --card-2:#212429;
+  --card-3:#282c32;
+  --line:#2f3339;
+  --line-light:#3f444c;
+  --ink:#e8e9ea;
+  --ink-dim:#a2a6ac;
+  --ink-faint:#6d7178;
+  --red:#c1594a;
+  --red-dark:#9a4437;
+  --gold:#d8bd95;
+  --teal:#c8a97e;
+  --teal-dark:#a8895f;
+  --blue:#7d93b2;
+  --green:#7fa87f;
+  --purple:#9b8bb4;
+  --shadow:rgba(0,0,0,.45);
+  --mask:rgba(8,9,10,.72);
+  --user-bubble:#262a30;
+  --user-bubble-line:#343941;
+  --hit-bg:#2a2620;
+  --hover-teal:#d9bd96;
+  --on-accent:#16181b;
+  --on-red:#fdfcfa;
+  --on-fill:#fdfcfa;
+}
+
+/* ---- ② 墨青：深墨青 + 青瓷绿 ---- */
+[data-theme="dark-teal"]{
+  --bg:#0c1514;
+  --bg-2:#081110;
+  --bg-3:#05100f;
+  --card:#101c1b;
+  --card-2:#152624;
+  --card-3:#1a2d2b;
+  --line:#233936;
+  --line-light:#2f4a46;
+  --ink:#e4ecea;
+  --ink-dim:#9db0ac;
+  --ink-faint:#6a7d79;
+  --red:#c0604f;
+  --red-dark:#94453a;
+  --gold:#a8c6bd;
+  --teal:#57a99c;
+  --teal-dark:#3f8a7e;
+  --blue:#6f93a8;
+  --green:#6fa87f;
+  --purple:#8d7fb0;
+  --shadow:rgba(0,0,0,.45);
+  --mask:rgba(4,10,9,.72);
+  --user-bubble:#16302c;
+  --user-bubble-line:#21423c;
+  --hit-bg:#16251f;
+  --hover-teal:#6dbdae;
+  --on-accent:#06110f;
+  --on-red:#fdfcfa;
+  --on-fill:#fdfcfa;
+}
+
+/* ---- ③ 宣纸白：暖米白 + 赭金 ---- */
+[data-theme="light"]{
+  --bg:#f5f1e8;
+  --bg-2:#fffdf8;
+  --bg-3:#ebe5d8;
+  --card:#fffdf8;
+  --card-2:#f3ede0;
+  --card-3:#e8e1d1;
+  --line:#d9d1bf;
+  --line-light:#c6bda9;
+  --ink:#24211c;
+  --ink-dim:#565049;
+  --ink-faint:#8c8578;
+  --red:#c0392b;
+  --red-dark:#9b2d21;
+  --gold:#b0742a;
+  --teal:#a8792c;
+  --teal-dark:#8a611f;
+  --blue:#34618f;
+  --green:#4d7f4d;
+  --purple:#7a5aa8;
+  --shadow:rgba(60,48,30,.14);
+  --mask:rgba(60,50,36,.38);
+  --user-bubble:#f6ecd9;
+  --user-bubble-line:#e0cfa9;
+  --hit-bg:#fbf1d8;
+  --hover-teal:#bf8d33;
+  --on-accent:#fffdf8;
+  --on-red:#fffdf8;
+  --on-fill:#fffdf8;
+}
+
+/* ---- ④ 云白：冷调纯白 + 青灰 ---- */
+[data-theme="light-grey"]{
+  --bg:#f4f6f7;
+  --bg-2:#ffffff;
+  --bg-3:#e9edee;
+  --card:#ffffff;
+  --card-2:#f2f5f6;
+  --card-3:#e7ecee;
+  --line:#d5dbdd;
+  --line-light:#c2cacd;
+  --ink:#1b2023;
+  --ink-dim:#4c565a;
+  --ink-faint:#838d91;
+  --red:#c0392b;
+  --red-dark:#9b2d21;
+  --gold:#8a6b2f;
+  --teal:#2f7d76;
+  --teal-dark:#22635d;
+  --blue:#2b6cb0;
+  --green:#3d8b5f;
+  --purple:#7255a8;
+  --shadow:rgba(28,36,38,.13);
+  --mask:rgba(30,38,40,.36);
+  --user-bubble:#e3efee;
+  --user-bubble-line:#c3dbd8;
+  --hit-bg:#f0f6f5;
+  --hover-teal:#3d938a;
+  --on-accent:#ffffff;
+  --on-red:#ffffff;
+  --on-fill:#ffffff;
+}
+
+/* ---- 主题切换过渡 ---- */
+body, #topbar, #left-panel, #right-panel, #chat-panel,
+.card-item, .preset-item, .lore-card, .modal, .bubble,
+.topbar-btn, .btn-icon, .toolbar-btn, input, textarea, select{
+  transition:background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  font-size:15px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;color:inherit}
+input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink);background:var(--bg-2);border:1px solid var(--line);border-radius:6px;padding:8px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--teal)}
+a{color:var(--teal);text-decoration:none}
+a:hover{color:var(--gold)}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg-2)}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--ink-faint)}
+
+.api-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.api-dot.ok{background:var(--green)}
+.api-dot.off{background:var(--ink-faint)}
+.api-dot.err{background:var(--red)}
+
+.muted-tip{font-size:12px;color:var(--ink-faint);padding:8px 14px;text-align:center}
+
+/* ---- 主题切换按钮 ---- */
+#btn-theme-toggle{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:6px;
+  color:var(--ink);
+  width:32px;height:32px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;line-height:1;
+  padding:0;
+}
+#btn-theme-toggle:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ---- file:// 协议错误横幅 ---- */
+#file-protocol-banner{
+  position:fixed;top:0;left:0;right:0;z-index:9999;
+  background:var(--red);color:var(--on-red);
+  padding:18px 24px;font-size:14px;line-height:1.7;
+  box-shadow:0 4px 16px var(--shadow);
+}
+#file-protocol-banner b{font-size:16px;display:block;margin-bottom:6px}
+#file-protocol-banner code{
+  background:rgba(0,0,0,.25);padding:2px 6px;border-radius:4px;
+  font-family:"Consolas","Courier New",monospace;font-size:13px;
+}

@@ -1,0 +1,336 @@
+/* ===== 三栏布局 ===== */
+body{
+  display:grid;
+  grid-template-columns: 240px 1fr 300px;
+  grid-template-rows: 48px 1fr;
+  grid-template-areas:
+    "topbar topbar topbar"
+    "left   chat   right";
+  height:100vh;
+}
+
+#topbar{
+  grid-area:topbar;
+  background:var(--bg-2);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:14px;padding:0 16px;
+}
+#topbar .logo{
+  font-family:"KaiTi","STKaiti",serif;
+  font-size:18px;font-weight:700;letter-spacing:2px;
+}
+#topbar .logo-accent{color:var(--red);font-size:13px;margin-left:2px}
+#topbar-current-card,
+.topbar-current-card{
+  flex:1;text-align:center;font-size:14px;color:var(--ink-dim);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.topbar-preset{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-dim)}
+.topbar-preset select{
+  background:var(--card);border:1px solid var(--line);border-radius:6px;
+  color:var(--ink);padding:4px 8px;font-size:13px;max-width:160px;
+}
+/* 当前模型名：常驻顶栏，方便一眼确认在对哪个模型说话 */
+.topbar-model{
+  font-size:12px;color:var(--ink-faint);font-family:ui-monospace,Consolas,monospace;
+  padding:3px 8px;border-radius:5px;border:1px solid transparent;
+  max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  cursor:default;flex-shrink:0;
+}
+.topbar-model[data-on]{background:var(--card);border-color:var(--line);color:var(--ink-dim)}
+.topbar-btn{
+  background:var(--card);border:1px solid var(--line);border-radius:6px;
+  color:var(--ink);padding:5px 12px;font-size:13px;
+  display:flex;align-items:center;
+}
+.topbar-btn:hover{border-color:var(--teal);color:var(--teal)}
+
+#left-panel{
+  grid-area:left;
+  background:var(--bg-2);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+#chat-panel{
+  grid-area:chat;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+#right-panel{
+  grid-area:right;
+  background:var(--bg-2);
+  border-left:1px solid var(--line);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+
+/* ===== 面板通用 ===== */
+.panel-head{
+  padding:12px 14px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.panel-head h3{font-size:14px;letter-spacing:2px;color:var(--gold);font-weight:600}
+.panel-actions{display:flex;gap:6px}
+.btn-icon{
+  background:var(--card);border:1px solid var(--line);border-radius:5px;
+  width:26px;height:26px;font-size:14px;line-height:1;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+}
+.btn-icon:hover{border-color:var(--teal);color:var(--teal)}
+.panel-foot{border-top:1px solid var(--line);margin-top:auto}
+
+/* ===== 卡片搜索 / 分组 ===== */
+.card-filter{
+  display:flex;gap:6px;padding:8px 8px 6px;
+  border-bottom:1px solid var(--line);
+}
+.card-filter input[type="search"]{
+  flex:1;min-width:0;
+  background:var(--card);border:1px solid var(--line);border-radius:6px;
+  padding:5px 9px;font-size:12.5px;color:var(--ink);
+}
+.card-filter input[type="search"]:focus{border-color:var(--gold);outline:none}
+.card-filter select{
+  background:var(--card);border:1px solid var(--line);border-radius:6px;
+  padding:5px 4px;font-size:11.5px;color:var(--ink-dim);max-width:88px;
+}
+.card-group-bar{
+  display:flex;gap:5px;flex-wrap:wrap;
+  padding:6px 8px;border-bottom:1px solid var(--line);
+  max-height:112px;overflow-y:auto;
+}
+.cg-chip{
+  background:var(--bg-2);border:1px solid var(--line);border-radius:11px;
+  color:var(--ink-dim);font-size:11px;padding:2px 8px;line-height:1.6;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.cg-chip:hover{border-color:var(--teal);color:var(--teal)}
+.cg-chip.on{border-color:var(--gold);color:var(--gold);background:var(--hit-bg);font-weight:600}
+.cg-n{font-size:9.5px;opacity:.65;font-variant-numeric:tabular-nums}
+.card-group-head{
+  font-size:11px;color:var(--ink-faint);letter-spacing:1px;
+  padding:8px 6px 3px;border-bottom:1px dashed var(--line);margin-bottom:3px;
+}
+
+/* ===== 卡片列表 ===== */
+.card-list{flex:1;overflow-y:auto;padding:8px}
+.card-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border-radius:8px;cursor:pointer;
+  border:1px solid transparent;
+  transition:background .12s,border-color .12s;
+  margin-bottom:4px;
+}
+.card-item:hover{background:var(--card)}
+.card-item.active{background:var(--card-2);border-color:var(--teal)}
+.card-item-avatar{
+  width:32px;height:32px;border-radius:var(--avatar-radius,50%);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--on-fill);font-weight:700;font-size:13px;
+  overflow:hidden;
+}
+.card-item-avatar img{width:100%;height:100%;object-fit:cover;object-position:center var(--avatar-focus,12%)}
+.card-item-info{flex:1;min-width:0}
+.card-item-name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-item-sub{font-size:11px;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-item-actions{display:flex;gap:4px;opacity:0;transition:opacity .12s}
+.card-item:hover .card-item-actions{opacity:1}
+.card-item-actions .btn-icon{width:22px;height:22px;font-size:11px}
+
+/* ===== 中栏对话 ===== */
+#chat-empty{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  color:var(--ink-faint);
+}
+.empty-icon{font-size:48px}
+.empty-title{font-size:16px;color:var(--ink-dim)}
+.empty-sub{font-size:13px}
+
+#chat-main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.chat-log{
+  flex:1;overflow-y:auto;
+  padding:16px 18px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.chat-toolbar{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-top:1px solid var(--line);
+  background:var(--bg-2);
+}
+.toolbar-btn{
+  background:var(--card);border:1px solid var(--line);border-radius:6px;
+  color:var(--ink-dim);padding:5px 12px;font-size:12.5px;
+}
+.toolbar-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.toolbar-btn:disabled{opacity:.4;cursor:not-allowed}
+.token-est{margin-left:auto;font-size:12px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.chat-input-row{
+  display:flex;gap:10px;
+  padding:12px 14px;border-top:1px solid var(--line);
+  background:var(--bg-2);
+}
+.chat-input-row textarea{
+  flex:1;resize:none;
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:10px 14px;font-size:14.5px;line-height:1.6;
+  color:var(--ink);
+}
+.btn-send{
+  background:var(--teal);color:var(--on-accent);border:none;border-radius:8px;
+  padding:0 22px;font-size:15px;font-weight:600;
+}
+.btn-send:hover:not(:disabled){background:var(--hover-teal)}
+.btn-send:disabled{background:var(--ink-faint);cursor:not-allowed}
+.btn-stop{
+  background:none;color:var(--red);border:1px solid var(--red);border-radius:8px;
+  padding:0 18px;font-size:14px;font-weight:600;white-space:nowrap;
+  animation:stopPulse 1.4s ease-in-out infinite;
+}
+.btn-stop:hover{background:var(--red);color:var(--on-red)}
+@keyframes stopPulse{0%,100%{opacity:1}50%{opacity:.62}}
+
+/* ===== 右栏 tab ===== */
+.right-tabs{
+  display:flex;border-bottom:1px solid var(--line);
+}
+.right-tab{
+  flex:1;background:none;border:none;color:var(--ink-dim);
+  padding:11px 0;font-size:15px;letter-spacing:0;
+  border-bottom:2px solid transparent;
+  cursor:pointer;
+}
+.right-tab:hover{color:var(--ink)}
+.right-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.right-content{flex:1;overflow:hidden;position:relative}
+.right-pane{
+  position:absolute;inset:0;
+  display:none;overflow-y:auto;
+  padding:12px;
+}
+.right-pane.active{display:block}
+
+/* 快捷回复条（chat-toolbar 上方） */
+.quick-replies-bar{
+  display:flex;gap:6px;flex-wrap:wrap;
+  padding:8px 14px;border-top:1px solid var(--line);
+  background:var(--bg-2);
+}
+.qr-btn{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  color:var(--ink-dim);padding:4px 12px;font-size:12px;line-height:1.4;
+  cursor:pointer;
+  transition:border-color .15s,color .15s;
+}
+.qr-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ===== 响应式 ===== */
+/* 只在窄屏出现的按钮（左栏/右栏抽屉的开关） */
+.mobile-only{display:none}
+#mobile-scrim{display:none}
+
+@media (max-width:1200px){
+  body{grid-template-columns:200px 1fr 260px}
+}
+
+/* ---- 手机 / 平板竖屏 ----
+ * 左右栏不再直接 display:none（那样手机上永远换不了卡、也开不了世界书面板），
+ * 改成两侧抽屉：顶栏两个 ☰ / ▤ 按钮滑出，点遮罩收起。
+ * 100dvh 解决 iOS 地址栏伸缩导致底部输入框被吃掉的问题。
+ */
+@media (max-width:920px){
+  body{
+    grid-template-columns:1fr;
+    grid-template-rows:48px 1fr;
+    grid-template-areas:"topbar" "chat";
+    height:100vh;
+    height:100dvh;
+  }
+  .mobile-only{display:flex}
+  #topbar{gap:8px;padding:0 10px}
+  #topbar .logo{font-size:15px}
+  #topbar .logo-accent{display:none}
+  .topbar-current-card{font-size:12.5px;text-align:left;flex:1;min-width:0}
+  .topbar-preset,.topbar-model,#btn-bgm,#btn-theme-toggle{display:none}
+  #btn-topbar-api{padding:5px 8px}
+  #api-label{display:none}
+  .topbar-btn{padding:5px 9px}
+
+  #left-panel,#right-panel{
+    position:fixed;top:0;bottom:0;z-index:80;
+    width:min(88vw,340px);
+    transition:transform .24s ease;
+    box-shadow:0 0 28px var(--shadow);
+    display:flex;
+  }
+  #left-panel{left:0;transform:translateX(-103%)}
+  #right-panel{right:0;transform:translateX(103%)}
+  body.show-left #left-panel{transform:translateX(0)}
+  body.show-right #right-panel{transform:translateX(0)}
+
+  #mobile-scrim{
+    display:block;position:fixed;inset:0;z-index:78;
+    background:var(--mask);opacity:0;pointer-events:none;
+    transition:opacity .24s ease;
+  }
+  body.show-left #mobile-scrim,
+  body.show-right #mobile-scrim{opacity:1;pointer-events:auto}
+
+  /* 聊天区：工具栏横向滚动、输入框字号 16px（低于 16 iOS 会自动放大页面） */
+  .chat-log{padding:10px;gap:10px}
+  .chat-toolbar{
+    overflow-x:auto;flex-wrap:nowrap;gap:6px;
+    padding:6px 10px;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .chat-toolbar::-webkit-scrollbar{display:none}
+  .toolbar-btn{flex:0 0 auto;padding:5px 9px;font-size:12px;white-space:nowrap}
+  /* 圆圈在手机上必须一直可见：工具栏是横向滚动的，放末尾等于藏起来了。
+     用 order 把它提到最前面，滚动只影响右边那排按钮。 */
+  .token-est{order:-1;flex:0 0 auto;margin-left:0;margin-right:6px;font-size:11px}
+  .ctx-extra{display:none}
+  .chat-input-row{padding:8px 10px;gap:8px}
+  .chat-input-row textarea{font-size:16px;padding:8px 11px}
+  .btn-send,.btn-stop{padding:0 14px;font-size:14px}
+  .chat-msg{gap:8px}
+  .chat-msg .avatar{width:34px;height:34px}
+}
+
+/* ===== 沉浸模式：收起左右栏，聊天区占满 =====
+ * 顶栏改成 fixed 覆盖层，所以行高归零，不留下 48px 空带。
+ * 平时藏起来，鼠标触到屏幕最上沿的感应条才滑出 —— 想退出时把鼠标往上一甩就行。
+ */
+body.immersive{
+  grid-template-columns:1fr;
+  grid-template-rows:0 1fr;
+  grid-template-areas:
+    "topbar"
+    "chat";
+}
+body.immersive #left-panel,
+body.immersive #right-panel{display:none}
+body.immersive #topbar{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  transform:translateY(-100%);
+  transition:transform .22s ease;
+  box-shadow:0 2px 14px var(--shadow);
+}
+body.immersive #topbar.pinned{transform:translateY(0)}
+
+/* 顶部感应条：平时完全透明，鼠标进来就把顶栏叫出来 */
+#immersive-hotzone{
+  display:none;position:fixed;top:0;left:0;right:0;height:10px;z-index:61;
+}
+body.immersive #immersive-hotzone{display:block}
+
+/* 右上角常驻的悬浮退出按钮：低不透明度，hover 才显眼，不干扰阅读 */
+#btn-immersive-exit{
+  display:none;position:fixed;top:10px;right:10px;z-index:62;
+  width:34px;height:34px;border-radius:50%;
+  background:var(--card);border:1px solid var(--line);color:var(--ink-dim);
+  align-items:center;justify-content:center;font-size:15px;line-height:1;
+  opacity:.4;transition:opacity .18s ease, color .18s ease, border-color .18s ease;
+}
+body.immersive #btn-immersive-exit{display:flex}
+#btn-immersive-exit:hover{opacity:1;color:var(--teal);border-color:var(--teal)}

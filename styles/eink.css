@@ -1,0 +1,302 @@
+/* ==========================================================================
+ * eink.css — 彩色墨水屏（Kaleido 类）专用主题
+ *
+ * 三条物理约束决定了这里的一切：
+ *   1. 刷新慢：任何 animation / transition 都会拖出一条残影，屏幕像被人擦糊了。
+ *   2. 对比度低：彩墨靠滤光片出颜色，白色偏灰、深色发闷。深底浅字尤其糊，
+ *      所以默认用"白底黑字"（纸模式）。暗色主题仍然保留 —— 在外地用普通
+ *      手机时夜里要能切过去，代价只是彩墨屏上对比度差一些。
+ *   3. 饱和度差：金色/青色强调在屏上会变成"脏灰"，不如直接用灰阶把层次做足。
+ *
+ * 尺寸一律用 rem，根字号由 --ui-scale 控制 —— 不写死任何机型的 dp。
+ * 换设备（更大的墨水屏手机/平板）只需要改变量，不用改布局。
+ * ========================================================================== */
+
+/* ---- ① 只把「浅色」这套按墨水屏重涂，其余主题走上游原配色 ----
+ * 早先的做法是把五套主题全别名成同一套灰阶（写哪个名字都得到白底黑字），
+ * 好处是不会翻车；代价是在外地用普通手机时，夜里没有真正的暗色。
+ * 现在只覆盖 [data-theme="light"]（默认那套）为纯白/纯黑，dark 与 dark-teal
+ * 保留上游配色 —— 彩墨屏上切过去确实更糊，但那是用户自己的选择，且能切回来。
+ *
+ * 注意不能再写 :root{...}：eink.css 在 base.css 之后加载，同特异度下后者胜，
+ * 写 :root 会把 dark 主题一起盖成白的。
+ */
+:root{
+  /* 根字号倍率：换设备/嫌字小就改这一个数（也可双击左上角 logo 循环） */
+  --ui-scale: 1.06;
+}
+
+[data-theme="light"]{
+  color-scheme: light;
+
+  --bg:#ffffff;
+  --bg-2:#f5f5f5;
+  --bg-3:#ebebeb;
+  --card:#ffffff;
+  --card-2:#f7f7f7;
+  --card-3:#efefef;
+  --line:#9c9c9c;
+  --line-light:#b8b8b8;
+
+  --ink:#111111;
+  --ink-dim:#3a3a3a;
+  --ink-faint:#6b6b6b;
+
+  /* 语义色不再靠色相区分，改由字重/边框承担（见下方 .lv-* 等覆盖） */
+  --red:#111111;
+  --red-dark:#000000;
+  --gold:#000000;
+  --teal:#000000;
+  --teal-dark:#000000;
+  --blue:#2b2b2b;
+  --green:#2b2b2b;
+  --purple:#2b2b2b;
+
+  --shadow:rgba(0,0,0,.10);
+  --mask:rgba(0,0,0,.55);
+
+  --user-bubble:#f0f0f0;
+  --user-bubble-line:#adadad;
+  --hit-bg:#e6e6e6;
+  --hover-teal:#000000;
+
+  --on-accent:#ffffff;
+  --on-red:#ffffff;
+  --on-fill:#ffffff;
+}
+
+/* 暗色主题下头像别留成一块浅灰 */
+[data-theme="dark"] .avatar,
+[data-theme="dark-teal"] .avatar{
+  background: #2a2a2a !important;
+  color: #eeeeee !important;
+  border-color: #555555;
+}
+
+html{
+  font-size: calc(16px * var(--ui-scale, 1.06));
+  /* 墨水屏不需要平滑滚动，惯性滚动反而拖残影 */
+  scroll-behavior: auto;
+}
+
+body{
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  /* 关掉点击高亮块：彩墨上它会留下一片灰 */
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+/* 现代浏览器用 dvh 更稳（软键盘/地址栏收起时不会跳），但不强求 */
+@supports (height: 100dvh){
+  body{ height: 100dvh; }
+}
+
+/* ---- ② 一刀切掉所有"运动会留下残影"的东西 ----
+ * 用 !important 是故意的：组件样式里散落着 9 个 @keyframes、29 处 transition、
+ * 8 处 box-shadow、3 处 filter。逐个改会把上游改得不像自己，一刀切更诚实。
+ */
+*, *::before, *::after{
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 打字光标闪烁是彩墨上最刺眼的一处（每个 token 都跳一下） */
+.typing-cursor,
+.loading-dots,
+.stop-pulse,
+.msg-flash{ display: none !important; }
+
+/* 思考面板"呼吸光晕"去掉后，用左边框表示"正在进行" */
+.msg-think.live{ border-left: 3px solid var(--ink); }
+
+/* ---- ③ 可点区域：手指不是鼠标，44px 是底线 ---- */
+button,
+.topbar-btn,
+.toolbar-btn,
+.btn-mini,
+.btn-ghost,
+.btn-solid,
+.btn-test,
+.right-tab,
+.msg-option-btn,
+.msg-edit-btn{
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+/* 但工具栏里那排小按钮不必都撑到 44 宽，只保高度 */
+.toolbar-btn{ min-width: auto; padding-inline: .6rem; }
+
+/* ---- ④ 排版：把"手机竖屏窄"当成默认，宽屏自然更好 ----
+ * 目标区间 320–520dp。用 clamp 而不是断点，设备换了也不用改。
+ */
+#topbar{ padding: clamp(.3rem, 1.6vw, .6rem) clamp(.5rem, 2.4vw, .9rem); }
+.chat-body{ padding: clamp(.4rem, 2vw, .8rem); }
+.bubble{
+  padding: clamp(.6rem, 2.6vw, .9rem) clamp(.7rem, 2.8vw, 1rem);
+  border-radius: .55rem;
+}
+.content, .bubble .content{
+  font-size: 1.02rem;
+  line-height: 1.78;
+  /* 汉字在墨水屏上需要一点字距才不粘连 */
+  letter-spacing: .012em;
+}
+#chat-input{
+  font-size: 1rem;      /* 低于 16px 会被某些 ROM 强制缩放整页 */
+  line-height: 1.7;
+  min-height: 3.6rem;
+}
+.msg-sources{ font-size: .82rem; }
+.msg-sources .ms-s{ font-size: .78rem; }
+
+/* 工具栏：宁可换行成两排，也不要横向滚动 ——
+ * 滚动条会藏掉半个按钮，在墨水屏上更让人恼火（滑动了才有反馈，还拖残影）。 */
+.chat-toolbar{
+  flex-wrap: wrap;
+  overflow-x: visible;
+  row-gap: .35rem;
+}
+/* 朗读按钮：lite 恢复了浏览器内置朗读，所以放出来。
+ * 高度给到触控底线，宽度比全局的 2.75rem 窄一点（图标按钮不必占满 44px）。
+ * 文案由 chatView 的补丁改成「读 / … / 停」，这里只管尺寸。 */
+.msg-tts-btn{
+  min-height: 2.75rem;
+  min-width: 2.2rem;
+  padding-inline: .35rem;
+}
+/* 消息操作区里那排小按钮同理：全局 2.75rem 的 min-width 会把它们撑成一排巨块，
+ * 一个 swipe 切换器就能吃满整行。高度仍保 2.75rem，宽度放宽到 2.2rem。 */
+.msg-actions .swipe-btn,
+.msg-actions .msg-branch-btn,
+.msg-actions .msg-edit-btn{
+  min-width: 2.2rem;
+  min-height: 2.75rem;
+}
+
+/* 消息头一行放不下时换行 —— 别让 .chat-log 长出横向滚动。
+ * 320dp 下「名字 + 读 + swipe 切换器 + 分支 + 重写」加起来比气泡还宽，
+ * 而 .chat-log 是 overflow-y:auto，横向一溢出整块就变成能左右拖的区域。 */
+.name-row{ flex-wrap: wrap; }
+.msg-actions{
+  flex: 1 1 100%;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  row-gap: .35rem;
+}
+.swipe-switch{ flex-wrap: wrap; }
+
+/* 顶栏主题按钮：上游 layout.css 的手机断点把 #btn-theme-toggle 藏了（手机默认
+ * 去设置里换主题）。lite 要能随手切明暗 —— 在外地用普通手机、夜里想变暗，
+ * 值得多一次点击 —— 所以放回来，压窄一点给卡片名腾地方。 */
+#btn-theme-toggle{
+  display: flex !important;
+  width: auto;
+  min-width: 2.2rem;
+  min-height: 2.75rem;
+  font-size: 0 !important;
+}
+#btn-theme-toggle::after{ content: "色"; font-size: .95rem; line-height: 1; }
+
+/* 但 320–360dp 的顶栏塞不下第五个按钮：实测 360dp 下再加一个 37px 的按钮，
+ * 当前卡片名只剩 56px（320dp 只剩 16px，等于看不见）。
+ * 窄屏优先保卡片名 —— 换主题走「设置 → 外观」那四个 chip 即可，那是有一次点击的成本。
+ * 375dp 是分界：常见的 393/412dp 手机都能显示按钮。 */
+@media (max-width: 374px){
+  #btn-theme-toggle{ display: none !important; }
+}
+
+/* 头像底色原本是 hsl 随机色（inline style），灰阶主题下改成中性块 */
+.avatar{
+  background: #e9e9e9 !important;
+  color: #111 !important;
+  border: 1px solid #9c9c9c;
+}
+
+/* 长按选择文字要能看清高亮（彩墨上默认高亮几乎看不见） */
+::selection{ background: #cfcfcf; color: #000; }
+
+/* ---- ⑤ 右栏 tab：彩色 emoji 在彩墨上是"灰糊块" ----
+ * 换成单个汉字，字号归零再把汉字用伪元素画出来，纯 CSS，不动 HTML。
+ */
+.right-tab{ font-size: 0 !important; position: relative; }
+.right-tab::after{
+  content: "";
+  font-size: .95rem;
+  line-height: 1;
+  color: var(--ink);
+}
+.right-tab[data-tab="lore"]::after{ content: "世"; }
+.right-tab[data-tab="preset"]::after{ content: "设"; }
+.right-tab[data-tab="avatar"]::after{ content: "绘"; }
+.right-tab[data-tab="note"]::after{ content: "注"; }
+.right-tab[data-tab="qr"]::after{ content: "快"; }
+.right-tab[data-tab="story"]::after{ content: "事"; }
+.right-tab[data-tab="aide"]::after{ content: "助"; }
+.right-tab.active{ background: var(--ink); }
+.right-tab.active::after{ color: var(--bg); }
+
+/* ---- ⑥ 关键区域的对比度补强 ----
+ * 灰阶下"靠颜色传达状态"失效，改用粗边框 + 字重。
+ */
+.msg-think > summary{ font-weight: 600; }
+.msg-failed{ border: 2px solid var(--ink) !important; }
+.msg-failed .mf-err{ font-weight: 600; }
+.token-est{ font-variant-numeric: tabular-nums; }
+.ctx-ring .lv-warn,
+.ctx-ring .lv-danger{ stroke: var(--ink) !important; }
+.ctx-text{ color: var(--ink); }
+
+/* 气泡之间的分隔：原本靠底色深浅，这里靠一条细线 */
+.chat-msg + .chat-msg{ border-top: 1px solid var(--line-light); }
+
+/* ---- ⑦ 窄屏兜底（320–400dp）：不新增布局，只做收窄 ----
+ * 用 max-width 而不是具体机型，任何窄屏都吃得到。
+ */
+
+/* 单列栅格要允许"比内容窄"。
+ * 上游手机断点写的是 grid-template-columns:1fr，而 1fr 的 min-width 是 auto
+ * （等于内容的最小宽度），所以顶栏一挤（比如 lite 多出一个「色」按钮）整行就
+ * 撑出屏幕，最后一个按钮被裁掉。minmax(0,1fr) 让栅格可以小于内容宽，
+ * 再由内部的 flex（卡片名 flex:1 / min-width:0）去收缩、省略。 */
+@media (max-width: 920px){
+  body{ grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+@media (max-width: 420px){
+  #topbar{ gap: .25rem; }
+  .topbar-preset label{ display: none; }
+  .toolbar-btn{ font-size: .82rem; padding-inline: .45rem; }
+  /* 上下文圆圈只留环，文字省掉（点开设置能看具体数字） */
+  .token-est .ctx-extra{ display: none; }
+  .token-est .ctx-text{ font-size: .7rem; }
+}
+
+/* 超窄（<=340dp）：顶栏只留必要按钮 */
+@media (max-width: 340px){
+  .logo .logo-accent{ display: none; }
+  .topbar-current-card{ font-size: .82rem; }
+}
+
+/* ---- ⑧ 更新提示条（sw 用）---- */
+.sw-update-bar{
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: 1rem; z-index: 300;
+  display: flex; align-items: center; gap: .6rem;
+  padding: .5rem .8rem;
+  background: #fff; color: #000;
+  border: 2px solid #000; border-radius: .5rem;
+  font-size: .9rem;
+}
+.sw-update-bar button{
+  border: 1px solid #000; background: #000; color: #fff;
+  border-radius: .35rem; padding: .25rem .7rem; font-size: .85rem;
+}
+.sw-update-bar[hidden]{ display: none; }
