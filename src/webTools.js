@@ -119,14 +119,16 @@ export function detectCaps(cfg){
   if (!h){
     return { provider: "unknown", supported: false, reminder: false, note: "API 地址无法解析", attempts: [] };
   }
-  // 模型名兜底：很多人走中转网关（host 不是 deepseek.com）却仍在用 deepseek 模型。
-  // 日期注入对它多半有效；万一网关不认这个 role，api.js 会剥掉再试一次。
-  const byModel = /deepseek/i.test(String((cfg && cfg.model) || ""));
+  // 未收录的服务商一律不注入 latest_reminder。
+  // 曾经按模型名兜底（含 deepseek 就注入），但实测这类网关（如国家超算互联网）
+  // 返回 400 时**不带 CORS 头**，浏览器根本读不到状态码，只会得到
+  // "TypeError: Failed to fetch" —— 靠 status===400 判断的剥离逻辑永远不会触发，
+  // 结果是整条对话永久失败。宁可没有日期，也不能让链路断掉。
   return {
     provider: "generic",
     supported: true,
-    reminder: byModel,
-    note: "未收录的服务商：会按候选字段试一次，被拒后不再尝试",
+    reminder: false,
+    note: "未收录的服务商：仅在「联网搜索」设为开时才尝试联网字段",
     attempts: GENERIC_ATTEMPTS,
   };
 }
@@ -143,8 +145,14 @@ export function webMode(cfg){
  */
 export function attemptsFor(cfg){
   const caps = detectCaps(cfg);
-  if (webMode(cfg) === "off") return [];
+  const mode = webMode(cfg);
+  if (mode === "off") return [];
   if (!caps.supported) return [];
+  // "auto" 的语义是「只在已知支持的服务商上自动开」。
+  // 未收录的服务商在 auto 下不发任何联网字段 —— 原因同上：很多网关的 400
+  // 响应缺少 CORS 头，浏览器拿不到状态码，无法自动降级，只能一直失败。
+  // 用户确实想试，就把设置改成「开」，那是明确的知情选择。
+  if (mode === "auto" && caps.provider === "generic") return [];
   const key = keyOf(cfg);
   if (_noWebTools.has(key)) return [];
   // 记住过成功组合就只试它，省掉每轮先撞墙

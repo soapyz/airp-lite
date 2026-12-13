@@ -353,9 +353,10 @@ export async function callLLM(messages, opts = {}){
   const timeout = opts.timeout || DEFAULT_TIMEOUT;
   const maxRetries = opts.retries != null ? opts.retries : 1;
   let lastErr = null;
-  // 两个"自我修复"各只做一次，防止无限循环
+  // 三个"自我修复"各只做一次，防止无限循环
   let forcedStrict = strict;
   let strippedTemplateKwargs = false;
+  let strippedOnNetworkError = false;
 
   // 上限里预留"自我修复"的配额：模板归一 1 次、剥 chat_template_kwargs 1 次、
   // 剥 latest_reminder 1 次、联网字段换候选最多 N 次（N = 候选组数）。
@@ -371,6 +372,32 @@ export async function callLLM(messages, opts = {}){
       // 用户点了「停止生成」：立刻退出，不重试、不报错
       if (isAbortError(e)) break;
       console.warn(`[api] 第 ${attempt + 1} 次尝试失败:`, e.message);
+
+      // 浏览器把「服务端错误响应缺少 CORS 头」统一报成 TypeError: Failed to fetch，
+      // 拿不到 status —— 于是下面所有按 e.status 判断的自愈分支全部失效，用户只能
+      // 看到一句 "连接失败：Failed to fetch"。国家超算互联网这类网关正是如此：
+      // 200 响应带 Access-Control-Allow-Origin，400 响应完全不带。
+      // 对策：见到网络层失败就把我们额外加的两样东西依次剥掉再打一次。
+      if (!e.status && !strippedOnNetworkError &&
+          /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(String(e.message || ""))){
+        strippedOnNetworkError = true;
+        const removed = [];
+        if (wtCur()){
+          wtIdx = wtAttempts.length;   // 必须先推到末尾：wtCur() 靠索引取值，
+          markAllFailed(cfg);          // 否则 applyWebFields 会把字段又加回去
+          applyWebFields();            // wtCur 已空 → 把联网字段全擦掉
+          removed.push("联网字段");
+        }
+        if (reminderOn){
+          reminderOn = false;
+          body.messages = (body.messages || []).filter(m => m && m.role !== "latest_reminder");
+          removed.push("日期注入");
+        }
+        if (removed.length){
+          console.warn(`[api] 网络层失败（服务端错误响应无 CORS 头），剥掉 ${removed.join(" / ")} 后重试`);
+          continue;
+        }
+      }
 
       // 模板层报错（system 位置 / jinja 校验）：先在本次调用内自动降级重试一次。
       // 云端 API 万一也是严格模板，这一步能救回来，用户无感。
@@ -432,6 +459,19 @@ export async function callLLM(messages, opts = {}){
       if (e.status && e.status >= 400 && e.status < 500) break;
       if (attempt < maxRetries) await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
     }
+  }
+  // 走到这里还是 TypeError：说明服务端连一次成功响应都没给过。
+  // 别再甩一句 "Failed to fetch" 让用户猜，把最可能的两条原因直接写清楚。
+  if (lastErr && !lastErr.status &&
+      /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(String(lastErr.message || ""))){
+    throw new ApiError(
+      "连不上 API（浏览器没收到任何可用响应）。常见原因：" +
+      "① 该服务商只对成功响应加跨域头，请求被拒时浏览器读不到具体原因；" +
+      "② 代理 / VPN / 扩展拦截了该域名；③ 服务端暂时故障。" +
+      "可以先在设置里把「联网搜索」设为关闭、把「消息结构」切成严格再试。" +
+      "（原始报错：" + String(lastErr.message).slice(0, 60) + "）",
+      0
+    );
   }
   throw lastErr;
 }
