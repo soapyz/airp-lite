@@ -54,6 +54,35 @@ body[data-avatar-shape="square"]{--avatar-radius:3px}
   font-family:"Cascadia Code",Consolas,Monaco,monospace;font-size:13px;line-height:1.5;
 }
 .chat-msg .content .md-pre code{background:transparent;border:0;padding:0;color:var(--ink)}
+/* markdown 表格（GFM）：外层容器负责横向滚动兜底，表格自身 100% 宽、单元格内换行 */
+.md-table-wrap{
+  margin:10px 0;max-width:100%;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+}
+.md-table{
+  border-collapse:collapse;width:100%;table-layout:fixed;
+  font-size:12.5px;line-height:1.6;color:var(--ink);
+}
+.md-table th,.md-table td{
+  border:1px solid var(--line);padding:6px 9px;
+  text-align:left;vertical-align:top;
+  white-space:normal;
+  /* fixed 布局下必须允许词内硬断，否则长单词（Injection-molded）会把整列顶出容器 */
+  overflow-wrap:break-word;word-break:normal;
+}
+.md-table thead th{
+  background:var(--bg-2);
+  /* 有 color-mix 就用文字色调一点底色，深浅主题自动适配；不支持则退回上一行 --bg-2 */
+  background:color-mix(in srgb, var(--ink) 12%, transparent);
+  font-weight:600;color:var(--ink);
+}
+/* 窄屏：字号和留白一起收，保证三列内容都在一屏里看全，不用横向滑 */
+@media (max-width:480px){
+  .md-table{font-size:11.5px;line-height:1.55}
+  .md-table th,.md-table td{padding:5px 4px}
+  .md-table thead th{font-size:10.5px;letter-spacing:0}
+}
+.md-table tbody tr:last-child td{border-bottom:1px solid var(--line)}
 .chat-msg .content .md-link{color:var(--teal);text-decoration:underline}
 .chat-msg .content .md-link:hover{color:var(--hover-teal)}
 .chat-msg.user{flex-direction:row-reverse}
