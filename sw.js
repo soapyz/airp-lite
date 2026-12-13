@@ -8,7 +8,7 @@
 //   3. 跨域请求（chat/completions）一律直接透传、绝不进缓存 ——
 //      API Key 与聊天内容不该留在 Cache Storage 里。
 
-const VERSION = "20261213-8551b64f";
+const VERSION = "20261213-021b961c";
 const CACHE = "airp-lite-" + VERSION;
 const PRECACHE = [
   "./data/presets/default.json",
@@ -65,8 +65,7 @@ const PRECACHE = [
   "./styles/base.css",
   "./styles/components.css",
   "./styles/eink.css",
-  "./styles/layout.css",
-  "./sw.template.js"
+  "./styles/layout.css"
 ];
 
 self.addEventListener("install", (event) => {

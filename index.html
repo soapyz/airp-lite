@@ -7,17 +7,17 @@
 <link rel="stylesheet" href="./styles/base.css">
 <link rel="stylesheet" href="./styles/layout.css">
 <link rel="stylesheet" href="./styles/components.css">
-<link rel="stylesheet" href="./styles/eink.css?v=20261213-8551b64f">
-<link rel="manifest" href="./manifest.json?v=20261213-8551b64f">
+<link rel="stylesheet" href="./styles/eink.css?v=20261213-021b961c">
+<link rel="manifest" href="./manifest.json?v=20261213-021b961c">
 <meta name="theme-color" content="#ffffff">
-<meta name="airp-build" content="20261213-8551b64f">
+<meta name="airp-build" content="20261213-021b961c">
 <link rel="apple-touch-icon" href="./icons/apple-touch-180.png">
-<link rel="modulepreload" href="./src/api.js?v=20261213-8551b64f">
-<link rel="modulepreload" href="./src/chatEngine.js?v=20261213-8551b64f">
-<link rel="modulepreload" href="./src/ui/chatView.js?v=20261213-8551b64f">
-<link rel="modulepreload" href="./src/store.js?v=20261213-8551b64f">
-<link rel="modulepreload" href="./src/promptBuilder.js?v=20261213-8551b64f">
-<link rel="modulepreload" href="./src/avatarManager.js?v=20261213-8551b64f">
+<link rel="modulepreload" href="./src/api.js?v=20261213-021b961c">
+<link rel="modulepreload" href="./src/chatEngine.js?v=20261213-021b961c">
+<link rel="modulepreload" href="./src/ui/chatView.js?v=20261213-021b961c">
+<link rel="modulepreload" href="./src/store.js?v=20261213-021b961c">
+<link rel="modulepreload" href="./src/promptBuilder.js?v=20261213-021b961c">
+<link rel="modulepreload" href="./src/avatarManager.js?v=20261213-021b961c">
 
 </head>
 <body>
@@ -161,8 +161,8 @@
 })();
 </script>
 
-<script src="./src/eink-guard.js?v=20261213-8551b64f"></script>
-<script type="module" src="./src/main.js?v=20261213-8551b64f"></script>
+<script src="./src/eink-guard.js?v=20261213-021b961c"></script>
+<script type="module" src="./src/main.js?v=20261213-021b961c"></script>
 <script>
 /* Service Worker：离线可用 + 发新版时提示更新（不自动刷新，免得打断正在打的字） */
 (function(){
@@ -179,7 +179,7 @@
     box.hidden = false;
   }
   window.addEventListener("load", function(){
-    navigator.serviceWorker.register("./sw.js?v=20261213-8551b64f").then(function(reg){
+    navigator.serviceWorker.register("./sw.js?v=20261213-021b961c").then(function(reg){
       function watch(worker){
         if (!worker) return;
         worker.addEventListener("statechange", function(){
